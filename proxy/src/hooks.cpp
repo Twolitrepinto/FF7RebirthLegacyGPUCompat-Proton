@@ -1560,6 +1560,9 @@ static void SetRootDescriptorTableOrig(int k, CL* cl, UINT i, D3D12_GPU_DESCRIPT
     void* vtbl = *(void**)cl;
     for (TableOrig& t : g_tableOrigs)
         if (t.vtbl.load(std::memory_order_acquire) == vtbl) return t.fn[k](cl, i, h);
+    // A vtable we never patched but that carries our hook, e.g. another mod's copy: assume the
+    // first class rather than drop the call.
+    g_tableOrigs[0].fn[k](cl, i, h);
 }
 static void(STDMETHODCALLTYPE* o_SetRoot32BitConstant[2])(CL*, UINT, UINT, UINT);
 static void(STDMETHODCALLTYPE* o_SetRoot32BitConstants[2])(CL*, UINT, UINT, const void*, UINT);
@@ -2132,8 +2135,12 @@ static void HookCommandList(ID3D12Device* dev, D3D12_COMMAND_LIST_TYPE type) {
             Patch(cl, vt_cl_ExecuteMetaCommand, (void*)H_ExecuteMetaCommand, (void**)&o_ExecuteMetaCommand);
             Patch(cl, vt_cl_SetGraphicsRootSignature, (void*)H_SetRootSignature<0>, (void**)&o_SetRootSignature[0]);
             Patch(cl, vt_cl_SetComputeRootSignature, (void*)H_SetRootSignature<1>, (void**)&o_SetRootSignature[1]);
-            // Bundles stay unhooked: their other setters are a different class too.
-            if (type != D3D12_COMMAND_LIST_TYPE_BUNDLE) PatchRootDescriptorTables(cl);
+            // Bundles of a different class stay unhooked, like their other setters.
+            void** listVtbl = *(void***)cl;
+            if (type != D3D12_COMMAND_LIST_TYPE_BUNDLE ||
+                (listVtbl[vt_cl_SetGraphicsRootDescriptorTable] == (void*)g_tableOrigs[0].fn[0] &&
+                 listVtbl[vt_cl_SetComputeRootDescriptorTable] == (void*)g_tableOrigs[0].fn[1]))
+                PatchRootDescriptorTables(cl);
             Patch(cl, vt_cl_SetGraphicsRoot32BitConstant, (void*)H_SetRoot32BitConstant<0>,
                   (void**)&o_SetRoot32BitConstant[0]);
             Patch(cl, vt_cl_SetComputeRoot32BitConstant, (void*)H_SetRoot32BitConstant<1>,

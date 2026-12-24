@@ -17,7 +17,7 @@ timeout 90 "$proton" run cmd /c exit >"$tmp/setup.log" 2>&1 || { tail -20 "$tmp/
 # Each proton launch rewrites the prefix, so the parallel runs start its wine directly.
 export WINEPREFIX="$tmp/prefix/pfx" WINEDLLOVERRIDES="d3d12,d3d12core,dxgi=n" WINEFSYNC=1
 export LD_LIBRARY_PATH="$1/files/lib:$1/files/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-orders=(0 00 010 10) pids=() status=0
+orders=(0 1 00 010 10) pids=() status=0
 for o in "${orders[@]}"; do
     mkdir "$tmp/$o"
     cp "$dll" "$tmp/$o/d3d12.dll"

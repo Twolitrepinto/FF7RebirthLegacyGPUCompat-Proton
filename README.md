@@ -46,9 +46,11 @@ upstream GPU test suite, three of four configurations pass, including the defaul
 has one failing check in the optional pass profiler, which also fails without these changes.
 Other GPU combinations and Windows are untested with this fork.
 
-**Using it:** there are no prebuilt releases here yet. Install the
+**Using it:** install the
 [original release](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/releases), then
-replace its `d3d12.dll` with one built from this fork. No DLL override was needed on GE-Proton.
+replace its `d3d12.dll` with the one from
+[this fork's releases](https://github.com/Twolitrepinto/FF7RebirthLegacyGPUCompat-Proton/releases).
+Keep a copy of the old file. No DLL override was needed on GE-Proton.
 
 **Building on Linux** needs LLVM (`llvm-ml`), `vkd3d-compiler` and Zig:
 

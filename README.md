@@ -1,10 +1,23 @@
-# Legacy GPU Compatibility for FF7 Rebirth (Proton fork)
+# FF7 Rebirth Legacy GPU Compatibility: Proton dual-GPU fix
+
+**Fixes FINAL FANTASY VII REBIRTH crashing during or right after shader compilation on
+Linux/Proton PCs with two GPUs**, when using the Legacy GPU Compatibility mod.
+
+| | |
+|---|---|
+| **Who it's for** | Linux players whose graphics card has no mesh shaders (such as the GTX 10 series) and whose PC also has a second GPU, usually one built into the CPU. |
+| **What went wrong** | The game checks every GPU before it starts. On Proton, that made the mod mistake its own "mesh shaders supported" answer for the graphics card's, so it turned off the emulation the card needs. |
+| **How it's fixed** | The mod now reads each GPU's real capabilities, and handles each GPU's graphics functions separately. You don't need to disable the second GPU. |
+| **What you get** | The complete mod in one ZIP, based on the original v1.0.1. Nothing to build. |
+| **Status** | Reaches the main menu on a GTX 1080 + AMD integrated GPU with GE-Proton11-14. Longer play, other GPUs and Windows are untested with this fork. |
+
+[Technical details and testing](#proton-and-dual-gpu-fix)
 
 > [!NOTE]
-> This is a fork of [agustinmorantes/FF7RebirthLegacyGPUCompat](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat)
-> that fixes a crash on Linux/Proton PCs with **two GPUs**, such as a graphics card plus an
-> integrated GPU. All credit for the mod itself goes to the original authors. See
-> [Proton and dual-GPU fix](#proton-and-dual-gpu-fix).
+> This is a fork of [agustinmorantes/FF7RebirthLegacyGPUCompat](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat).
+> All credit for the mod itself goes to the original authors. The fix has been offered to them in
+> [pull request #12](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/pull/12). If
+> you have one GPU, or play on Windows, use the original.
 
 > [!IMPORTANT]
 > **Unofficial fan project.** Not affiliated with, sponsored by, or endorsed by Square Enix.
@@ -18,8 +31,8 @@ on your system”** check and replaces mesh-shader work with compute and vertex 
 [Wiki](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/wiki) ·
 [Report a bug](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/issues)
 
-**Experimental. Tested on a GTX 1070**, with extended in-game use reported without issues.
-Other GPUs remain untested. This is a compatibility mod; performance depends on your card,
+**Experimental.** The original mod was tested on a GTX 1070 on Windows, with extended in-game use
+reported without issues. This is a compatibility mod; performance depends on your card,
 settings and the area of the game.
 
 ## Proton and dual-GPU fix
@@ -41,9 +54,9 @@ turned off the emulation the GPU needs.
 - Adds a Linux build script and a multi-GPU regression test that runs under Proton.
 
 **Tested on:** GTX 1080 (driver 580.196.11) with an AMD Radeon integrated GPU, on GE-Proton11-14.
-The regression test passes, and the game is reported to reach
-the main menu on this PC, past the crash; longer play has not been reported yet. In the
-upstream GPU test suite, three of four configurations pass, including the default one. The fourth
+The regression test passes, and the game is reported to reach the
+main menu on this PC, past the crash; longer play has not been reported yet. In the upstream GPU
+test suite, three of four configurations pass, including the default one. The fourth
 has one failing check in the optional pass profiler, which also fails without these changes.
 Other GPU combinations and Windows are untested with this fork.
 

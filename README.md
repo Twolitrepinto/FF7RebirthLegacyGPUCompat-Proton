@@ -13,7 +13,7 @@ Play FINAL FANTASY VII REBIRTH on graphics cards without mesh shaders, including
 GTX 10 series. This mod gets supported older hardware past the game's **“DX12 is not supported
 on your system”** check and replaces mesh-shader work with compute and vertex shaders.
 
-**[Download](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/releases)** ·
+**[Download](https://github.com/Twolitrepinto/FF7RebirthLegacyGPUCompat-Proton/releases)** ·
 [Installation](#installation) ·
 [Wiki](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/wiki) ·
 [Report a bug](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/issues)
@@ -41,18 +41,24 @@ turned off the emulation the GPU needs.
 - Adds a Linux build script and a multi-GPU regression test that runs under Proton.
 
 **Tested on:** GTX 1080 (driver 580.196.11) with an AMD Radeon integrated GPU, on GE-Proton11-14.
-The regression test passes, and the game is reported to get past the crash on this PC. In the
+The regression test passes, and the game is reported to reach
+the main menu on this PC, past the crash; longer play has not been reported yet. In the
 upstream GPU test suite, three of four configurations pass, including the default one. The fourth
 has one failing check in the optional pass profiler, which also fails without these changes.
 Other GPU combinations and Windows are untested with this fork.
 
-**Using it:** install the
-[original release](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/releases), then
-replace its `d3d12.dll` with the one from
-[this fork's releases](https://github.com/Twolitrepinto/FF7RebirthLegacyGPUCompat-Proton/releases).
-Keep a copy of the old file. No DLL override was needed on GE-Proton.
+**Using it:**
 
-**Building on Linux** needs LLVM (`llvm-ml`), `vkd3d-compiler` and Zig:
+- **New install:** download `LegacyGPUCompat-<version>.zip` from
+  [this fork's releases](https://github.com/Twolitrepinto/FF7RebirthLegacyGPUCompat-Proton/releases)
+  and follow [Installation](#installation). It is the complete mod: the original v1.0.1 package
+  with the fixed `d3d12.dll`.
+- **Already have the original mod?** Download only `d3d12.dll` from the same page and replace the
+  one in `End/Binaries/Win64`. Keep a copy of the old file; converted shaders can stay.
+
+No DLL override was needed on GE-Proton. You don't need to build anything.
+
+**Building on Linux** (developers only) needs LLVM (`llvm-ml`), `vkd3d-compiler` and Zig:
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install ziglang
@@ -74,7 +80,7 @@ See [How it works](docs/how-it-works.md) for the technical details.
 
 ## Installation
 
-You need the **Steam version on Windows 10/11** and about **150 MB** of free space in the game
+You need the **Steam version**, on Linux with Proton or on Windows 10/11 (untested with this fork), and about **150 MB** of free space in the game
 folder. The release includes the conversion tools; no separate Python or developer tools
 installation is needed.
 
@@ -83,7 +89,7 @@ installation is needed.
 on first launch. You do not need a shader pack matched to a particular Steam build.
 
 1. **Close the game and download the release ZIP.** Choose `LegacyGPUCompat-<version>.zip`
-   from [Releases](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/releases),
+   from [Releases](https://github.com/Twolitrepinto/FF7RebirthLegacyGPUCompat-Proton/releases),
    rather than GitHub's source-code ZIP.
 2. **Open the game folder.** In Steam, right-click the game → **Manage → Browse local files**.
    Before extracting, remove any other mod's `d3d12.dll` from `End\Binaries\Win64`, such as a

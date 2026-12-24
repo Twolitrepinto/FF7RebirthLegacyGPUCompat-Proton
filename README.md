@@ -1,4 +1,10 @@
-# Legacy GPU Compatibility for FF7 Rebirth
+# Legacy GPU Compatibility for FF7 Rebirth (Proton fork)
+
+> [!NOTE]
+> This is a fork of [agustinmorantes/FF7RebirthLegacyGPUCompat](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat)
+> that fixes a crash on Linux/Proton PCs with **two GPUs**, such as a graphics card plus an
+> integrated GPU. All credit for the mod itself goes to the original authors. See
+> [Proton and dual-GPU fix](#proton-and-dual-gpu-fix).
 
 > [!IMPORTANT]
 > **Unofficial fan project.** Not affiliated with, sponsored by, or endorsed by Square Enix.
@@ -15,6 +21,44 @@ on your system”** check and replaces mesh-shader work with compute and vertex 
 **Experimental. Tested on a GTX 1070**, with extended in-game use reported without issues.
 Other GPUs remain untested. This is a compatibility mod; performance depends on your card,
 settings and the area of the game.
+
+## Proton and dual-GPU fix
+
+**Symptom:** under Proton the game crashes during or right after shader compilation, and
+`legacygpu.log` ends with `root signature has no emulation variant`. Earlier in the log, the
+mesh shader tier changes from `0` to `10`.
+
+**Cause:** the game creates a test device on each GPU, then its real one on the first GPU.
+vkd3d-proton can use different function tables for different GPUs, so the mod installed its hooks
+again for the last device. It then read its own spoofed mesh-shader answer as the hardware's, and
+turned off the emulation the GPU needs.
+
+**What this fork changes:**
+
+- Reads each device's real capabilities, never the spoofed ones.
+- Hooks the descriptor-table methods of every GPU's command lists. Before, only the first GPU's
+  were hooked, which broke setups where the integrated GPU is probed first.
+- Adds a Linux build script and a multi-GPU regression test that runs under Proton.
+
+**Tested on:** GTX 1080 (driver 580.196.11) with an AMD Radeon integrated GPU, on GE-Proton11-14.
+The regression test passes, and the game is reported to get past the crash on this PC. In the
+upstream GPU test suite, three of four configurations pass, including the default one. The fourth
+has one failing check in the optional pass profiler, which also fails without these changes.
+Other GPU combinations and Windows are untested with this fork.
+
+**Using it:** there are no prebuilt releases here yet. Install the
+[original release](https://github.com/agustinmorantes/FF7RebirthLegacyGPUCompat/releases), then
+replace its `d3d12.dll` with one built from this fork. No DLL override was needed on GE-Proton.
+
+**Building on Linux** needs LLVM (`llvm-ml`), `vkd3d-compiler` and Zig:
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install ziglang
+CXX="$PWD/.venv/bin/python -m ziglang c++" CC="$PWD/.venv/bin/python -m ziglang cc" proxy/build-linux.sh
+proxy/test/run_proton_test.sh "<Proton folder>"   # optional; uses a temporary prefix
+```
+
+The result is `proxy/build-linux/d3d12.dll`.
 
 ## What it does
 
